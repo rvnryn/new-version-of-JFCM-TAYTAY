@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { FaDownload, FaTriangleExclamation, FaXmark } from 'react-icons/fa6'
 
 import DriveConnectButton from './drive-connect-button'
@@ -42,17 +42,6 @@ export default function ImportDialog({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<TalksResult | null>(null)
-  const [oldFolders, setOldFolders] = useState<Array<{ key: string; value: string }>>([])
-
-  useEffect(() => {
-    if (!open || mode !== 'drive' || !library) return
-    let active = true
-    api.get<{ folders: Array<{ key: string; value: string }> }>(
-      `/gdrive/${library}/auth/old-folders`)
-      .then((response) => { if (active) setOldFolders(response.data.folders ?? []) })
-      .catch(() => { if (active) setOldFolders([]) })
-    return () => { active = false }
-  }, [open, mode, library])
 
   if (!open) return null
 
@@ -71,14 +60,6 @@ export default function ImportDialog({
     }
   }
 
-  async function importOldFolders() {
-    await run(async () => {
-      const response = await api.post<ImportResult>(
-        `/gdrive/${library ?? 'teaching'}/import/old-folders`)
-      return response.data
-    }, 'old website folders')
-  }
-
   async function importDrive() {
     const folderId = extractDriveFolderId(folderInput)
     const folderError = folderInput.trim() && !folderId ? validateFolderId(folderInput) : ''
@@ -92,14 +73,6 @@ export default function ImportDialog({
       })
       return response.data
     }, 'Google Drive')
-  }
-
-  async function migrateOldAccounts() {
-    await run(async () => {
-      const response = await api.post<ImportResult>(
-        `/gdrive/${library ?? 'teaching'}/auth/accounts/import-old`)
-      return response.data
-    }, 'old website Drive accounts')
   }
 
   async function importOldSite() {
@@ -162,50 +135,6 @@ export default function ImportDialog({
                 Every connected Drive account is scanned. Leave the folder blank to scan the whole Drive,
                 or paste a folder link to limit the import.
               </p>
-              <div className="border border-[#cbd4c8] bg-[#f8faf6] px-4 py-3">
-                <p className="text-sm font-bold text-[#304532]">Already using Drive on the old website?</p>
-                <p className="mt-1 text-xs leading-5 text-[#6b7a68]">
-                  Copy its Google accounts across first — no need to sign in again.
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void migrateOldAccounts()}
-                    disabled={busy}
-                    className="inline-flex h-10 items-center gap-2 border border-[#7e967d] px-4 text-xs font-black tracking-[0.1em] text-[#245d34] hover:bg-[#edf2ea] disabled:opacity-60"
-                  >
-                    <FaDownload className="h-3.5 w-3.5" /> MIGRATE OLD DRIVE ACCOUNTS
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void importOldFolders()}
-                    disabled={busy}
-                    className="inline-flex h-10 items-center gap-2 border border-[#7e967d] px-4 text-xs font-black tracking-[0.1em] text-[#245d34] hover:bg-[#edf2ea] disabled:opacity-60"
-                  >
-                    <FaDownload className="h-3.5 w-3.5" /> IMPORT OLD FOLDERS
-                  </button>
-                </div>
-                {oldFolders.length > 0 && (
-                  <div className="mt-3 border-t border-[#d9dfd5] pt-3">
-                    <p className="text-xs font-bold text-[#435340]">Folders saved on the old website:</p>
-                    <ul className="mt-2 space-y-1 text-xs text-[#6b7a68]">
-                      {oldFolders.map((folder) => {
-                        const owner = folder.key.includes('_folder_')
-                          ? folder.key.split('_folder_')[1]
-                          : 'shared'
-                        return (
-                          <li key={folder.key}>
-                            {owner} — <span className="font-mono">{folder.value}</span>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                    <p className="mt-2 text-xs text-[#843b25]">
-                      Connect each listed Google account in My Account first if it is not in the Drive list.
-                    </p>
-                  </div>
-                )}
-              </div>
               <label className="block text-sm font-bold text-[#304532]">
                 Google Drive folder link <span className="font-normal text-[#879286]">(optional)</span>
                 <input
