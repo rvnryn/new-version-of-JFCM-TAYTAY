@@ -160,7 +160,6 @@ export default function SowLibrary({ level }: ModuleProps) {
 
       <ImportDialog
         open={isImportOpen}
-        mode="drive"
         library={config.library}
         returnPath={config.returnPath}
         onClose={() => setIsImportOpen(false)}

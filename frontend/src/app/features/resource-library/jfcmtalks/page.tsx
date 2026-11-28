@@ -7,7 +7,6 @@ import {
   FaArrowUpRightFromSquare,
   FaBoxArchive,
   FaCirclePlay,
-  FaDownload,
   FaFilter,
   FaMagnifyingGlass,
   FaPlus,
@@ -19,7 +18,6 @@ import {
 
 import ConfirmDialog from '../../../../components/confirm-dialog'
 import FieldError from '../../../../components/field-error'
-import ImportDialog from '../../../../components/import-dialog'
 import PortalShell from '../../../../components/portal-shell'
 import api from '../../../../lib/api'
 import { apiErrorMessage } from '../../../../lib/api-error'
@@ -85,7 +83,6 @@ export default function JfcmTalksPage() {
   const [isAdmin, setIsAdmin] = useState(false)
 
   const [isUploadOpen, setIsUploadOpen] = useState(false)
-  const [isImportOpen, setIsImportOpen] = useState(false)
   const [uploadLink, setUploadLink] = useState('')
   const [uploadTitle, setUploadTitle] = useState('')
   const [uploadTopic, setUploadTopic] = useState('')
@@ -288,13 +285,6 @@ export default function JfcmTalksPage() {
             </span>
             {isAdmin && (
               <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsImportOpen(true)}
-                  className="inline-flex h-10 items-center gap-3 border border-[#28776f] px-5 text-sm font-bold tracking-[0.1em] text-[#1d5c56] hover:bg-[#edf4f2]"
-                >
-                  <FaDownload className="h-3.5 w-3.5" /> IMPORT TALKS
-                </button>
                 <button
                   type="button"
                   onClick={() => setIsUploadOpen(true)}
@@ -695,13 +685,6 @@ export default function JfcmTalksPage() {
           </form>
         </div>
       )}
-
-      <ImportDialog
-        open={isImportOpen}
-        mode="talks"
-        onClose={() => setIsImportOpen(false)}
-        onImported={() => { void loadVideos() }}
-      />
 
       <ConfirmDialog
         open={Boolean(pendingAction)}

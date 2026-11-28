@@ -296,7 +296,6 @@ export default function TeachingsPage() {
 
       <ImportDialog
         open={isImportOpen}
-        mode="drive"
         library="teaching"
         returnPath="/features/resource-library/teachings"
         onClose={() => setIsImportOpen(false)}
