@@ -1,7 +1,9 @@
 FROM eclipse-temurin:25-jdk AS build
 WORKDIR /app
 COPY . .
-RUN chmod +x mvnw && ./mvnw -q clean package -DskipTests
+# Render may use the repo root as the build context (where mvnw lives in backend/)
+# or the backend/ folder itself. Support both so the Maven step always finds mvnw.
+RUN if [ ! -f mvnw ] && [ -f backend/mvnw ]; then cp -a backend/. .; fi && chmod +x mvnw && ./mvnw -q clean package -DskipTests
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
