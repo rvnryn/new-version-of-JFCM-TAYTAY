@@ -113,6 +113,12 @@ export function extractDriveFolderId(value: string) {
   return FOLDER_ID_PATTERN.test(text) ? text : ''
 }
 
+export function validateDriveFolder(value: string) {
+  const text = value.trim()
+  if (!text) return 'Google Drive folder link or ID is required.'
+  return extractDriveFolderId(text) ? '' : 'Enter a valid Google Drive folder link or ID.'
+}
+
 export function fileExtension(filename: string) {
   const dot = filename.lastIndexOf('.')
   return dot < 0 || dot === filename.length - 1 ? '' : filename.slice(dot + 1).toLowerCase()

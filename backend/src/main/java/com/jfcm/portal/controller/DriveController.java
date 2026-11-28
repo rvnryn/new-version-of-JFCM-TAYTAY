@@ -346,9 +346,10 @@ public class DriveController {
                         imported++;
                     }
                 } catch (Exception exception) {
+                    String reason = friendlyImportError(exception);
                     log.warn("Drive import failed for {} in {}: {}",
-                            account.getGoogleEmail(), folderId, exception.getMessage());
-                    errors.add(account.getGoogleEmail() + ": " + exception.getMessage());
+                            account.getGoogleEmail(), folderId, reason);
+                    errors.add(account.getGoogleEmail() + ": " + reason);
                 }
             }
         }
@@ -417,6 +418,21 @@ public class DriveController {
         int dot = name.lastIndexOf('.');
         String title = dot > 0 ? name.substring(0, dot) : name;
         return title.isBlank() ? "Untitled" : (title.length() > 200 ? title.substring(0, 200) : title);
+    }
+
+    /** Turns raw Google API failures into instructions an admin can act on. */
+    private static String friendlyImportError(Exception exception) {
+        String reason = exception.getMessage();
+        if (reason == null || reason.isBlank()) return exception.getClass().getSimpleName();
+        if (reason.contains("unauthorized_client") || reason.contains("invalid_grant")
+                || reason.contains("Google OAuth request failed (401")) {
+            return "Google authorization expired. Disconnect and reconnect this Drive account.";
+        }
+        if (reason.contains("Google Drive list failed (403") || reason.contains("Google Drive list failed (404")
+                || reason.contains("insufficientFilePermissions") || reason.contains("notFound")) {
+            return "This account cannot access that folder. Share the folder with it.";
+        }
+        return reason;
     }
 
     private void requireLibrary(String library) {

@@ -24,10 +24,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -43,6 +47,7 @@ public class GoogleDriveService {
     private static final String AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
     private static final String DEFAULT_TOKEN_URL = "https://oauth2.googleapis.com/token";
     private static final String USERINFO_URL = "https://www.googleapis.com/oauth2/v2/userinfo";
+    private static final String FOLDER_MIME = "application/vnd.google-apps.folder";
     private static final String DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
     private static final String SCOPES = DRIVE_SCOPE + " "
             + "https://www.googleapis.com/auth/userinfo.email openid";
@@ -302,17 +307,44 @@ public class GoogleDriveService {
                             String createdTime, String description, String webViewLink) {
     }
 
-    /** Lists every non-folder file in a folder, or in the whole Drive when folderId is blank. */
+    /** Lists every non-folder file in a folder, including its subfolders, or in the whole Drive. */
     public List<DriveItem> listFiles(String accessToken, String folderId) {
         requireConfigured();
+        if (folderId == null || folderId.isBlank()) {
+            return listChildren(accessToken, null, false);
+        }
+
+        List<DriveItem> found = new ArrayList<>();
+        Deque<String> pending = new ArrayDeque<>();
+        Set<String> visited = new HashSet<>();
+        pending.add(folderId.trim());
+        while (!pending.isEmpty()) {
+            String current = pending.removeFirst();
+            if (!visited.add(current)) {
+                continue;
+            }
+            for (DriveItem item : listChildren(accessToken, current, true)) {
+                if (FOLDER_MIME.equals(item.mimeType())) {
+                    pending.addLast(item.id());
+                } else {
+                    found.add(item);
+                }
+            }
+        }
+        return found;
+    }
+
+    private List<DriveItem> listChildren(String accessToken, String parentId, boolean includeFolders) {
         List<DriveItem> found = new ArrayList<>();
         String pageToken = null;
         try {
             do {
-                StringBuilder query = new StringBuilder(
-                        "trashed = false and mimeType != 'application/vnd.google-apps.folder'");
-                if (folderId != null && !folderId.isBlank()) {
-                    query.append(" and '").append(folderId.replace("'", "\\'")).append("' in parents");
+                StringBuilder query = new StringBuilder("trashed = false");
+                if (!includeFolders) {
+                    query.append(" and mimeType != '").append(FOLDER_MIME).append("'");
+                }
+                if (parentId != null && !parentId.isBlank()) {
+                    query.append(" and '").append(parentId.replace("'", "\\'")).append("' in parents");
                 }
                 StringBuilder endpoint = new StringBuilder("https://www.googleapis.com/drive/v3/files")
                         .append("?q=").append(encode(query.toString()))

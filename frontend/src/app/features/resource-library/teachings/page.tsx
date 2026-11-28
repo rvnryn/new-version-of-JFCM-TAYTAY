@@ -28,7 +28,7 @@ import api from '../../../../lib/api'
 import { apiErrorMessage } from '../../../../lib/api-error'
 import {
   extractDriveFolderId,
-  validateFolderId,
+  validateDriveFolder,
   validateTitle,
   validateTopic,
   validateUploadFile,
@@ -90,7 +90,7 @@ export default function TeachingsPage() {
   const [fileToUpload, setFileToUpload] = useState<File | null>(null)
   const [uploadTitle, setUploadTitle] = useState('')
   const [uploadTopic, setUploadTopic] = useState('')
-  const [folderId, setFolderId] = useState('')
+  const [folderLink, setFolderLink] = useState('')
   const [uploadError, setUploadError] = useState('')
   const [uploadFieldErrors, setUploadFieldErrors] = useState<Record<string, string>>({})
   const [isUploading, setIsUploading] = useState(false)
@@ -148,7 +148,7 @@ export default function TeachingsPage() {
     setFileToUpload(null)
     setUploadTitle('')
     setUploadTopic('')
-    setFolderId('')
+    setFolderLink('')
     setUploadError('')
     setUploadFieldErrors({})
     setIsUploadOpen(false)
@@ -175,7 +175,7 @@ export default function TeachingsPage() {
       file: fileToUpload ? validateUploadFile(fileToUpload) : 'Choose a file to upload.',
       title: validateTitle(uploadTitle),
       topic: validateTopic(uploadTopic),
-      folderId: validateFolderId(folderId),
+      folderId: validateDriveFolder(folderLink),
     }
     setUploadFieldErrors(errors)
     if (Object.values(errors).some(Boolean) || !fileToUpload) return
@@ -186,7 +186,7 @@ export default function TeachingsPage() {
     formData.append('file', fileToUpload)
     formData.append('title', uploadTitle.trim())
     formData.append('category', uploadTopic.trim())
-    formData.append('folder_id', folderId.trim())
+    formData.append('folder_id', extractDriveFolderId(folderLink))
     formData.append('make_public', 'true')
 
     try {
@@ -292,7 +292,7 @@ export default function TeachingsPage() {
         </section>
       </div>
 
-      {isUploadOpen && <div className="fixed inset-0 z-50 grid place-items-center bg-[#102114]/55 p-5" role="dialog" aria-modal="true" aria-labelledby="upload-title"><form onSubmit={uploadTeaching} noValidate className="w-full max-w-xl bg-[#fdfdf9] shadow-2xl"><div className="flex items-center justify-between border-b border-[#d9dfd5] px-6 py-5"><div><p className="text-xs font-black tracking-[0.16em] text-[#7b896f]">ADMIN UPLOAD</p><h2 id="upload-title" className="mt-1 text-xl font-black text-[#1e3020]">Add a teaching</h2></div><button type="button" onClick={resetUpload} className="grid h-9 w-9 place-items-center text-[#536451] hover:bg-[#edf2ea]" aria-label="Close upload dialog"><FaXmark className="h-5 w-5" /></button></div><div className="space-y-5 px-6 py-6"><label className="grid min-h-28 cursor-pointer place-items-center border border-dashed border-[#aebaaa] bg-[#f8faf6] px-4 text-center"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.mp3,.mp4,.zip" className="sr-only" onChange={chooseFile} /><FaFileArrowUp className="h-5 w-5 text-[#3e6c44]" /><span className="mt-2 text-sm font-bold text-[#345136]">{fileToUpload ? fileToUpload.name : 'Choose a file to upload'}</span><span className="mt-1 text-xs text-[#738371]">PDF, presentation, document, text, image, audio, video or ZIP, up to 25 MB</span></label><FieldError message={uploadFieldErrors.file} /><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold text-[#304532]">Title<input value={uploadTitle} maxLength={200} onChange={(event) => { setUploadTitle(event.target.value); setUploadFieldErrors((current) => ({ ...current, title: '' })) }} className="mt-2 h-11 w-full border border-[#cbd4c8] bg-white px-3 font-normal outline-none focus:border-[#2c6138]" required /><FieldError message={uploadFieldErrors.title} /></label><label className="text-sm font-bold text-[#304532]">Topic<input value={uploadTopic} maxLength={80} onChange={(event) => { setUploadTopic(event.target.value); setUploadFieldErrors((current) => ({ ...current, topic: '' })) }} placeholder="Faith, Worship..." className="mt-2 h-11 w-full border border-[#cbd4c8] bg-white px-3 font-normal outline-none focus:border-[#2c6138]" required /><FieldError message={uploadFieldErrors.topic} /></label></div><DriveConnectButton library="teaching" returnPath="/features/resource-library/teachings" /><label className="text-sm font-bold text-[#304532]">Google Drive folder ID<input value={folderId} maxLength={100} onChange={(event) => { setFolderId(extractDriveFolderId(event.target.value) || event.target.value); setUploadFieldErrors((current) => ({ ...current, folderId: '' })) }} placeholder="Paste the destination folder ID" className="mt-2 h-11 w-full border border-[#cbd4c8] bg-white px-3 font-normal outline-none focus:border-[#2c6138]" required /><FieldError message={uploadFieldErrors.folderId} /></label>{uploadError && <p className="border border-[#d99a78] bg-[#fff4ed] px-3 py-2 text-sm text-[#843b25]">{uploadError}</p>}</div><div className="flex justify-end gap-3 border-t border-[#d9dfd5] px-6 py-5"><button type="button" onClick={resetUpload} className="h-10 px-4 text-sm font-bold text-[#536451] hover:bg-[#edf2ea]">Cancel</button><button type="submit" disabled={isUploading} className="inline-flex h-10 items-center gap-2 bg-[#1e512c] px-4 text-sm font-bold text-white disabled:bg-[#7b927d]"><FaFileArrowUp className="h-3.5 w-3.5" />{isUploading ? 'Uploading...' : 'Upload teaching'}</button></div></form></div>}
+      {isUploadOpen && <div className="fixed inset-0 z-50 grid place-items-center bg-[#102114]/55 p-5" role="dialog" aria-modal="true" aria-labelledby="upload-title"><form onSubmit={uploadTeaching} noValidate className="w-full max-w-xl bg-[#fdfdf9] shadow-2xl"><div className="flex items-center justify-between border-b border-[#d9dfd5] px-6 py-5"><div><p className="text-xs font-black tracking-[0.16em] text-[#7b896f]">ADMIN UPLOAD</p><h2 id="upload-title" className="mt-1 text-xl font-black text-[#1e3020]">Add a teaching</h2></div><button type="button" onClick={resetUpload} className="grid h-9 w-9 place-items-center text-[#536451] hover:bg-[#edf2ea]" aria-label="Close upload dialog"><FaXmark className="h-5 w-5" /></button></div><div className="space-y-5 px-6 py-6"><label className="grid min-h-28 cursor-pointer place-items-center border border-dashed border-[#aebaaa] bg-[#f8faf6] px-4 text-center"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.mp3,.mp4,.zip" className="sr-only" onChange={chooseFile} /><FaFileArrowUp className="h-5 w-5 text-[#3e6c44]" /><span className="mt-2 text-sm font-bold text-[#345136]">{fileToUpload ? fileToUpload.name : 'Choose a file to upload'}</span><span className="mt-1 text-xs text-[#738371]">PDF, presentation, document, text, image, audio, video or ZIP, up to 25 MB</span></label><FieldError message={uploadFieldErrors.file} /><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold text-[#304532]">Title<input value={uploadTitle} maxLength={200} onChange={(event) => { setUploadTitle(event.target.value); setUploadFieldErrors((current) => ({ ...current, title: '' })) }} className="mt-2 h-11 w-full border border-[#cbd4c8] bg-white px-3 font-normal outline-none focus:border-[#2c6138]" required /><FieldError message={uploadFieldErrors.title} /></label><label className="text-sm font-bold text-[#304532]">Topic<input value={uploadTopic} maxLength={80} onChange={(event) => { setUploadTopic(event.target.value); setUploadFieldErrors((current) => ({ ...current, topic: '' })) }} placeholder="Faith, Worship..." className="mt-2 h-11 w-full border border-[#cbd4c8] bg-white px-3 font-normal outline-none focus:border-[#2c6138]" required /><FieldError message={uploadFieldErrors.topic} /></label></div><DriveConnectButton library="teaching" returnPath="/features/resource-library/teachings" /><label className="text-sm font-bold text-[#304532]">Google Drive folder link or ID<input value={folderLink} maxLength={500} onChange={(event) => { setFolderLink(event.target.value); setUploadFieldErrors((current) => ({ ...current, folderId: '' })) }} placeholder="https://drive.google.com/drive/folders/..." className="mt-2 h-11 w-full border border-[#cbd4c8] bg-white px-3 font-normal outline-none focus:border-[#2c6138]" required /><FieldError message={uploadFieldErrors.folderId} /></label>{uploadError && <p className="border border-[#d99a78] bg-[#fff4ed] px-3 py-2 text-sm text-[#843b25]">{uploadError}</p>}</div><div className="flex justify-end gap-3 border-t border-[#d9dfd5] px-6 py-5"><button type="button" onClick={resetUpload} className="h-10 px-4 text-sm font-bold text-[#536451] hover:bg-[#edf2ea]">Cancel</button><button type="submit" disabled={isUploading} className="inline-flex h-10 items-center gap-2 bg-[#1e512c] px-4 text-sm font-bold text-white disabled:bg-[#7b927d]"><FaFileArrowUp className="h-3.5 w-3.5" />{isUploading ? 'Uploading...' : 'Upload teaching'}</button></div></form></div>}
 
       <ImportDialog
         open={isImportOpen}
