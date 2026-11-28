@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 import {
   FaArrowLeft,
@@ -34,6 +35,7 @@ type SignInResponse = {
 };
 
 export default function SignInPage() {
+  const router = useRouter();
   const { setToken, setUser } = useAuthStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -87,22 +89,21 @@ export default function SignInPage() {
         setUser(response.data.user);
       }
 
-      // Cache the full profile before navigating so the portal sidebar knows the
-      // real name and role on its very first render (no default-member flash).
-      try {
-        const profile = await api.get<CachedMember>('/auth/me');
-        setCachedMember(profile.data);
-      } catch {
-        setCachedMember(response.data.user
-          ? {
-              full_name: response.data.user.name,
-              email: response.data.user.email,
-              role: response.data.user.role,
-            }
-          : null);
-      }
+      // The login response already contains the profile needed for the first
+      // render. Cache it directly so navigation isn't blocked by another
+      // /auth/me round-trip; the dashboard refreshes it in the background.
+      const loginUser = response.data.user;
+      const cachedUser: CachedMember | null = loginUser
+        ? {
+            id: loginUser.id,
+            full_name: loginUser.name,
+            email: loginUser.email,
+            role: loginUser.role,
+          }
+        : null;
+      setCachedMember(cachedUser);
 
-      window.location.assign('/features/dashboard');
+      router.push('/features/dashboard');
     } catch (caughtError) {
       if (isAxiosError<{ detail?: string; message?: string }>(caughtError)) {
         setError(
