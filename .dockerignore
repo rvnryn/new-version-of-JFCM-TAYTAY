@@ -1,0 +1,12 @@
+.git
+.gitignore
+**/node_modules
+**/.next
+**/target
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+**/credentials.json
+**/token.json
+**/*.tsbuildinfo

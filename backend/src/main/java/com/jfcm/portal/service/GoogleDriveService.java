@@ -70,6 +70,16 @@ public class GoogleDriveService {
         try {
             Path path = Path.of(credentialsPath);
             if (!Files.exists(path)) {
+                // Render mounts Docker Secret Files at /etc/secrets/<filename>.
+                Path fileName = path.getFileName();
+                if (fileName != null) {
+                    Path secretPath = Path.of("/etc/secrets", fileName.toString());
+                    if (Files.exists(secretPath)) {
+                        path = secretPath;
+                    }
+                }
+            }
+            if (!Files.exists(path)) {
                 log.warn("Google Drive credentials not found at {}. Drive uploads will fall back to metadata only.", path);
                 return;
             }
