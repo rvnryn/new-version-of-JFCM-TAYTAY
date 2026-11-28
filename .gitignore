@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+.yarn/cache/
+.yarn/install-state.gz
+
+# Build output
+.next/
+out/
+dist/
+build/
+target/          # Maven / Spring Boot output
+*.tsbuildinfo
+
+# Local environment and secrets (examples stay tracked)
+.env
+.env.*
+!.env.example
+credentials.json
+token.json
+
+# Logs and local databases
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# Python tooling (legacy scripts)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor and OS files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test and coverage artifacts
+coverage/
+.nyc_output/

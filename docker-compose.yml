@@ -1,0 +1,33 @@
+services:
+  backend:
+    build: ./backend
+    container_name: jfcm-portal-backend
+    ports:
+      - "8000:8000"
+    # Create backend/.env from backend/.env.example before starting.
+    env_file:
+      - ./backend/.env
+    environment:
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    networks:
+      - jfcm-network
+
+  frontend:
+    build: ./frontend
+    container_name: jfcm-taytay-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev
+    depends_on:
+      - backend
+    networks:
+      - jfcm-network
+
+networks:
+  jfcm-network:
+    driver: bridge
