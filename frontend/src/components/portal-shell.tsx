@@ -4,9 +4,9 @@ import { ReactNode, useEffect, useState } from 'react'
 import { FaBars } from 'react-icons/fa6'
 
 import SideNav, { SideNavMember } from './sidenav'
+import SignOutDialog from './sign-out-dialog'
 import api from '../lib/api'
 import { clearCachedMember, setCachedMember, useCachedMember } from '../lib/member-cache'
-import { useAuthStore } from '../lib/store'
 
 const previewMember: SideNavMember = {
   full_name: 'JFCM Member',
@@ -22,8 +22,8 @@ type PortalShellProps = {
 }
 
 export default function PortalShell({ activeItem, workspaceLabel, children, member }: PortalShellProps) {
-  const { logout } = useAuthStore()
   const [isOpen, setIsOpen] = useState(false)
+  const [signOutOpen, setSignOutOpen] = useState(false)
   const cachedMember = useCachedMember()
 
   // Use the cached profile immediately so the sidebar never flashes the default
@@ -44,16 +44,10 @@ export default function PortalShell({ activeItem, workspaceLabel, children, memb
     return () => { cancelled = true }
   }, [member])
 
-  function signOut() {
-    logout()
-    localStorage.removeItem('token')
-    clearCachedMember()
-    window.location.assign('/features/sign_in')
-  }
-
   return (
     <main className="min-h-screen bg-[#f4f5f1] text-[#19251b]">
-      <SideNav member={cachedMember ?? previewMember} activeItem={activeItem} isOpen={isOpen} onClose={() => setIsOpen(false)} onSignOut={signOut} />
+      <SideNav member={cachedMember ?? previewMember} activeItem={activeItem} isOpen={isOpen} onClose={() => setIsOpen(false)} onSignOut={() => setSignOutOpen(true)} />
+      <SignOutDialog open={signOutOpen} onCancel={() => setSignOutOpen(false)} />
       <div className="min-h-screen lg:pl-[17.25rem]">
         <header className="flex h-16 items-center border-b border-[#d9dfd5] bg-[#fdfdf9] px-5 sm:px-8 lg:px-10">
           <button type="button" onClick={() => setIsOpen(true)} className="grid h-10 w-10 place-items-center text-[#27452c] lg:hidden" aria-label="Open navigation">

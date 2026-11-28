@@ -14,9 +14,9 @@ import {
 } from 'react-icons/fa6';
 
 import SideNav from '../../../components/sidenav';
+import SignOutDialog from '../../../components/sign-out-dialog';
 import api from '../../../lib/api';
 import { setCachedMember, useCachedMember } from '../../../lib/member-cache';
-import { useAuthStore } from '../../../lib/store';
 
 type Member = {
   full_name: string;
@@ -172,7 +172,6 @@ async function loadSource(source: MaterialSource) {
 }
 
 export default function DashboardPage() {
-  const { logout } = useAuthStore();
   const cachedMember = useCachedMember();
   const [member, setMember] = useState<Member>(() => (cachedMember as Member) ?? previewMember);
 
@@ -189,6 +188,7 @@ export default function DashboardPage() {
   });
   const [libraryState, setLibraryState] = useState<LibraryState>('preview');
   const [isNavOpen, setIsNavOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
 
   useEffect(() => {
     if (!localStorage.getItem('token')) return;
@@ -266,12 +266,6 @@ export default function DashboardPage() {
     [materials]
   );
 
-  function signOut() {
-    logout();
-    localStorage.removeItem('token');
-    window.location.assign('/features/sign_in');
-  }
-
   const memberName = member.full_name.trim() || 'Member';
   const initials = memberName
     .split(/\s+/)
@@ -298,8 +292,9 @@ export default function DashboardPage() {
         activeItem="overview"
         isOpen={isNavOpen}
         onClose={() => setIsNavOpen(false)}
-        onSignOut={signOut}
+        onSignOut={() => setSignOutOpen(true)}
       />
+      <SignOutDialog open={signOutOpen} onCancel={() => setSignOutOpen(false)} />
 
       <div className="min-h-screen lg:pl-[17.25rem]">
         <header className="flex h-16 items-center justify-between border-b border-[#d9dfd5] bg-[#fdfdf9] px-5 sm:px-8 lg:px-10">

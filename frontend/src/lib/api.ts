@@ -26,11 +26,14 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
-    if (error.response?.status === 401) {
-      // Handle unauthorized - clear token and redirect to login
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('token')
-        window.location.href = '/features/sign_in'
+    if (error.response?.status === 401 && typeof window !== 'undefined') {
+      localStorage.removeItem('token')
+      const isLoginRequest = String(error.config?.url ?? '').includes('/auth/login')
+      const alreadyOnSignIn = window.location.pathname === '/features/sign_in'
+      // A failed sign-in returns 401 too. Don't reload the sign-in page in that
+      // case, or the "Invalid email or password" message never gets displayed.
+      if (!isLoginRequest && !alreadyOnSignIn) {
+        window.location.assign('/features/sign_in')
       }
     }
     return Promise.reject(error)

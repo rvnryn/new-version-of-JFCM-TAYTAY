@@ -11,6 +11,7 @@ import {
   FaEye,
   FaEyeSlash,
   FaLock,
+  FaSpinner,
   FaTriangleExclamation,
 } from 'react-icons/fa6';
 import { isAxiosError } from 'axios';
@@ -211,6 +212,7 @@ export default function SignInPage() {
                   onChange={(event) => {
                     setEmail(event.target.value);
                     setFieldErrors((current) => ({ ...current, identifier: '' }));
+                    setError('');
                   }}
                   placeholder="you@example.com or username"
                   className="h-14 w-full border border-[#ccd3c9] bg-white pl-11 pr-4 text-base text-[#162317] outline-none transition-colors placeholder:text-[#8a9687] focus:border-[#3f6a43] focus:ring-2 focus:ring-[#3f6a43]/15"
@@ -248,6 +250,7 @@ export default function SignInPage() {
                   onChange={(event) => {
                     setPassword(event.target.value);
                     setFieldErrors((current) => ({ ...current, password: '' }));
+                    setError('');
                   }}
                   placeholder="Enter your password"
                   className="h-14 w-full border border-[#ccd3c9] bg-white pl-11 pr-14 text-base text-[#162317] outline-none transition-colors placeholder:text-[#8a9687] focus:border-[#3f6a43] focus:ring-2 focus:ring-[#3f6a43]/15"
@@ -271,30 +274,45 @@ export default function SignInPage() {
               <FieldError message={fieldErrors.password} />
             </div>
 
-            <label className="flex w-fit cursor-pointer items-center gap-3 text-sm text-[#52614f]">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(event) => setRememberMe(event.target.checked)}
-                className="peer sr-only"
-                disabled={isSubmitting}
-              />
-              <span className="grid h-5 w-5 place-items-center border border-[#a8b2a5] bg-white text-white transition-colors peer-checked:border-[#286038] peer-checked:bg-[#286038] peer-focus:ring-2 peer-focus:ring-[#3f6a43]/30">
-                <FaCheck
-                  className={`h-3 w-3 transition-opacity ${rememberMe ? 'opacity-100' : 'opacity-0'}`}
-                  aria-hidden="true"
+            <div>
+              <label className="flex w-fit cursor-pointer items-center gap-3 text-sm text-[#52614f]">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(event) => setRememberMe(event.target.checked)}
+                  className="peer sr-only"
+                  disabled={isSubmitting}
                 />
-              </span>
-              Remember my email on this device
-            </label>
+                <span className="grid h-5 w-5 place-items-center border border-[#a8b2a5] bg-white text-white transition-colors peer-checked:border-[#286038] peer-checked:bg-[#286038] peer-focus:ring-2 peer-focus:ring-[#3f6a43]/30">
+                  <FaCheck
+                    className={`h-3 w-3 transition-opacity ${rememberMe ? 'opacity-100' : 'opacity-0'}`}
+                    aria-hidden="true"
+                  />
+                </span>
+                Remember my email on this device
+              </label>
+              <p className="ml-8 mt-1.5 text-xs leading-5 text-[#758270]">
+                Only your email/username is saved — never your password.
+              </p>
+            </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
+              aria-busy={isSubmitting}
               className="flex h-14 w-full items-center justify-center gap-3 bg-[#1e512c] px-5 text-sm font-bold tracking-[0.12em] text-white transition-colors hover:bg-[#173f22] focus:outline-none focus:ring-4 focus:ring-[#1e512c]/20 disabled:cursor-not-allowed disabled:bg-[#76927a]"
             >
-              {isSubmitting ? 'SIGNING IN...' : 'SIGN IN'}
-              {!isSubmitting && <FaArrowRight className="h-4 w-4" aria-hidden="true" />}
+              {isSubmitting ? (
+                <>
+                  <FaSpinner className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  SIGNING IN...
+                </>
+              ) : (
+                <>
+                  SIGN IN
+                  <FaArrowRight className="h-4 w-4" aria-hidden="true" />
+                </>
+              )}
             </button>
           </form>
 

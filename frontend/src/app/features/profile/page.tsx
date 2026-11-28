@@ -14,8 +14,9 @@ import {
 
 import FieldError from '../../../components/field-error'
 import PortalShell from '../../../components/portal-shell'
+import SignOutDialog from '../../../components/sign-out-dialog'
 import api from '../../../lib/api'
-import { clearCachedMember, setCachedMember } from '../../../lib/member-cache'
+import { setCachedMember } from '../../../lib/member-cache'
 import { useAuthStore } from '../../../lib/store'
 import {
   validateEmail,
@@ -69,7 +70,7 @@ function message(error: unknown, fallback: string) {
 }
 
 export default function ProfilePage() {
-  const { logout, setUser } = useAuthStore()
+  const { setUser } = useAuthStore()
   const [member, setMember] = useState<Member | null>(null)
   const [isPreview, setIsPreview] = useState(true)
   const [isLoading, setIsLoading] = useState(true)
@@ -96,6 +97,7 @@ export default function ProfilePage() {
   const [pictureError, setPictureError] = useState('')
 
   const [driveAccounts, setDriveAccounts] = useState<DriveAccount[]>([])
+  const [signOutOpen, setSignOutOpen] = useState(false)
 
   async function loadStatuses() {
     try {
@@ -267,14 +269,6 @@ export default function ProfilePage() {
     } catch {
       setLoadError('Could not start Google sign-in for another Drive account.')
     }
-  }
-
-  function signOut() {
-    logout()
-    localStorage.removeItem('token')
-    localStorage.removeItem('rememberedEmail')
-    clearCachedMember()
-    window.location.assign('/features/sign_in')
   }
 
   const isAdmin = member?.role.toLowerCase() === 'admin'
@@ -492,7 +486,7 @@ export default function ProfilePage() {
                 </div>
               </section>
 
-              <button type="button" onClick={signOut} className="flex h-11 w-full items-center justify-center gap-2 border border-[#b97f6c] text-sm font-bold text-[#843b25] hover:bg-[#fff4ed]">
+              <button type="button" onClick={() => setSignOutOpen(true)} className="flex h-11 w-full items-center justify-center gap-2 border border-[#b97f6c] text-sm font-bold text-[#843b25] hover:bg-[#fff4ed]">
                 <FaRightFromBracket className="h-4 w-4" /> Sign out
               </button>
               <p className="flex items-center justify-center gap-1 text-xs text-[#879286]">
@@ -502,6 +496,7 @@ export default function ProfilePage() {
           </div>
         ) : null}
       </div>
+      <SignOutDialog open={signOutOpen} onCancel={() => setSignOutOpen(false)} />
     </PortalShell>
   )
 }
